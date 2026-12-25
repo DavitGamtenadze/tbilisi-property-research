@@ -1,4 +1,6 @@
-# Reference
+# Sources
+
+Every endpoint the tbilisi-* skills use, what it returns and what it refuses. Permit field names and status ids: `permit-fields.md`.
 
 ## Sources at a glance
 
@@ -14,7 +16,7 @@
 | Building footprint, house numbers | Overpass API | public |
 | Asking prices, rents | korter.ge, myhome.ge, ss.ge | public |
 
-Not checked by this skill unless asked: business registry (who owns a company), court cases, fresh paid extract.
+Outside these sources: the business registry (who owns a company), court records, a fresh paid extract, the technical inventory archive (interior drawings).
 
 ## Registry (naprweb)
 
@@ -35,29 +37,6 @@ https://nv.napr.gov.ge/geoserver/ows?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap
 - Labels: parcel codes in bold; buildings as `<no> (<floors>)`.
 - Keep pixels square: width/height = (dLon · cos(lat)) / dLat. About 0.1 m/px reads well for one parcel.
 - Needs a browser-like User-Agent. `maps.napr.gov.ge` has a broken certificate; do not use it.
-
-## Permit database (docs.tbilisi.gov.ge)
-
-```js
-DocumentManager.getDocsForPublicInfo(
-  { naprCadCode, fromDate: null, toDate: null, applicationId: 2,
-    docStatusIds: [1,2,5,6,7,9,11,12,20,21,25,26,27,28], start: 0, limit: 200 },
-  { callback: (r) => r.source, errorHandler })
-```
-
-Row fields: `documentNo` (AR…), `documentId`, `documentStatusId`, `createDateStr`, `address`, `responseText` (HTML), `cachedInfo` (XML with `actionName`, `categoryName`, `className`, `stadiums`).
-
-Status ids seen: 1 approved · 2 refused · 5 in review · 7 defect notice (შუალედური) · 11 left unreviewed · 6, 9 unknown (9 seen on a filing awaiting decision).
-
-Stages (`stadiums`): პროექტის შეთანხმება = drawings agreed; მშენებლობის ნებართვა = permit. A row with only the first gives no right to build.
-
-Decision PDF fields: შედეგი, გაცემის თარიღი, ფუნქციური დანიშნულება, ორგანიზაცია + საიდენტიფიკაციო კოდი (customer, designer), მთავარი არქიტექტორი, მიწის ნაკვეთის ფართობი, საერთო / საცხოვრებელი / საოფისე / კომერციული / საზაფხულო / ავტოსადგომის ფართობი, სამშენებლო მოცულობა, კონსტრუქციული სიმაღლე, 0.00 ნიშნულის ზევით / ქვევით, კ1, კ2, კ3, მშენებლობის ვადა.
-
-- Constructive height includes the underground part. Compare buildings on "0.00 ნიშნულის ზევით".
-- K1 footprint share, K2 floor area ÷ parcel area, K3 green share.
-- Floor and flat counts are not in decisions. Parking spaces ≈ parking m² ÷ 28-30 (estimate; say so).
-- Parcels get merged and renumbered: a project's history may sit under predecessor codes named in the first decision. Old filings keep the old code.
-- Commissioning acts are not in this database.
 
 ## tas.ge (one filing in depth)
 
@@ -87,6 +66,12 @@ Public filing page, visible to a guest:
 - The calculator's "შენობის სიმაღლე" is the applicant's class input and can differ from the decision's "0.00 ნიშნულის ზევით". Quote the decision.
 - Signed applications contain the applicant's personal number and home address. Do not copy those into a write-up.
 - Drawings need a signed-in account that is party to the filing; the user logs in themselves and downloads from their own browser.
+
+## OpenStreetMap (Overpass)
+
+- `scripts/geocode.py` queries `addr:housenumber` inside a bounding box and filters by street or place text. Microdistrict blocks are tagged with `addr:place` (for example `გლდანი IV მ/რ`), streets with `addr:street`.
+- Two public servers are tried in turn; either may refuse a request, so a failure on the first is normal.
+- Building outlines and `building:levels` come from volunteers: treat floor counts as hints. The registry map's `<no> (<floors>)` label is the better source.
 
 ## Geometry
 

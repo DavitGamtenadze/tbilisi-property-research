@@ -1,0 +1,11 @@
+{
+  "name": "tbilisi-property-research",
+  "owner": { "name": "Davit Gamtenadze" },
+  "plugins": [
+    {
+      "name": "tbilisi-property-research",
+      "source": "./",
+      "description": "Research any property or construction project in Tbilisi from public records."
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "name": "tbilisi-property-research",
+  "version": "0.2.0",
+  "description": "Skills for researching any property or construction project in Tbilisi from public records: cadastral codes, registry extracts, building permits, tas.ge filings, surroundings, buy checks and reports.",
+  "author": { "name": "Davit Gamtenadze" },
+  "repository": "https://github.com/DavitGamtenadze/tbilisi-property-research",
+  "keywords": ["tbilisi", "georgia", "real-estate", "cadastre", "building-permits", "due-diligence"]
+}
