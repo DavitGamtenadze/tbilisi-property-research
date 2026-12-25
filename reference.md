@@ -68,7 +68,7 @@ tas.ge is a thin shell around docs.tbilisi.gov.ge:
 | `?p=searchdocument&menuItemId=7104` ("სამსახურის პასუხის მოძებნა") | iframe of `docs.tbilisi.gov.ge/architect/publicInformation.html` - the same search and the same `DocumentManager.getDocsForPublicInfo` call as above |
 | `?p=publicpage&documentId=<id>` | iframe of `docs.tbilisi.gov.ge/architect/public.html?docId=<id>` |
 
-Cross-origin rules stop scripts on tas.ge from reading the iframe, so always open the docs.tbilisi.gov.ge URL itself. The search form (inside the iframe) takes filing number, date range, cadastral code, address and status; searching by cadastral code through the API is faster than driving the form.
+Cross-origin rules stop scripts on tas.ge from reading the iframe, so always open the docs.tbilisi.gov.ge URL itself. The search form sits inside the iframe; calling the API by cadastral code is faster than driving the form.
 
 Public filing page, visible to a guest:
 
