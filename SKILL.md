@@ -39,7 +39,12 @@ Try in this order, stop at the first hit:
 2. Surroundings: enumerate the whole block (`….037.001`-`.480`) and neighbouring blocks, 16-20 workers. Keep rows that have a decision.
 3. Each decision: `python -I scripts/decision.py <documentId> [...]` downloads the decision PDF and prints height, areas, K1/K2/K3, customer, architect, term. `documentId` = AR number without the leading `AR1`. HTTP 500 = no decision published yet. Add `--full` to read refusals and defect notices, whose reasons are free text.
 4. Read the status of each filing (ids in reference.md): approved, refused, defect notice, left unreviewed, in review.
-5. Signed drawings (plans, sections, facades) sit on `https://tas.ge/?p=publicpage&documentId=<id>` under "ხელმოწერილი ფაილები" and need a logged-in session. The user signs in themselves; work in their browser tab after that, or have them download the files.
+5. One filing in depth - tas.ge "სამსახურის პასუხის მოძებნა". No login needed for what follows.
+   - tas.ge is only a shell: its search page and each filing page are iframes of docs.tbilisi.gov.ge. Skip the shell and open `https://docs.tbilisi.gov.ge/architect/public.html?docId=<documentId>` directly.
+   - Run `scripts/filing.js` in that page and save the result: header (filing date, due date, decision, applicant), class calculator (height, K2 area, depth, foundation type), parcels with owners, every decision number, signed applications, and the full correspondence with links.
+   - `python -I scripts/fetch_files.py filing.json --out <dir> --text` downloads the signed applications, messages and attachments (plain HTTPS, no session).
+   - What the files are: **signed applications** carry the applicant's own request text (what they say changed and why); **messages from the service** are the defect notices and deadlines; **attachments** are letters from other agencies (transport, environment, heritage). Read them in date order to see why a filing took months or was sent back.
+   - The drawings themselves (floor plans, sections, facades, CAD) are form attachments that a guest does not see: the page lists the field names with no files. They open only for a signed-in party to the filing. Say that; do not promise plans from this source.
 
 What to pull out of a permit history:
 - **Agreed vs permitted.** "პროექტის შეთანხმება" approves drawings only; building rights start with "მშენებლობის ნებართვა". Compare what is sold with the last version that has a permit.

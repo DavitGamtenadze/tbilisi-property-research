@@ -8,7 +8,8 @@
 | Parcel shapes and code labels | nv.napr.gov.ge/geoserver/ows (WMS GetMap) | public; GetFeatureInfo/WFS 403 |
 | Permit filings and decisions | docs.tbilisi.gov.ge/architect/publicInformation.html | public, in-page API |
 | Decision PDF | docs.tbilisi.gov.ge/ArchitectureResponseReport?documentId=<id> | public |
-| Signed drawings | tas.ge/?p=publicpage&documentId=<id> | login (the user's own session) |
+| One filing: decisions, signed applications, correspondence | docs.tbilisi.gov.ge/architect/public.html?docId=<id> (what tas.ge embeds) | public |
+| Drawings (plans, sections, facades) | same page, form attachments | signed-in party to the filing only |
 | Project facts, coordinates, code | korter.ge listing page | public |
 | Building footprint, house numbers | Overpass API | public |
 | Asking prices, rents | korter.ge, myhome.ge, ss.ge | public |
@@ -58,9 +59,34 @@ Decision PDF fields: შედეგი, გაცემის თარიღ�
 - Parcels get merged and renumbered: a project's history may sit under predecessor codes named in the first decision. Old filings keep the old code.
 - Commissioning acts are not in this database.
 
-## tas.ge
+## tas.ge (one filing in depth)
 
-Same documents with attachments. Search: `?p=searchdocument&menuItemId=7104`. Public page per filing: `?p=publicpage&documentId=<id>`. Signed files download only for a logged-in user; downloads run from the docs.tbilisi.gov.ge origin with that session, so work in the user's own browser tab.
+tas.ge is a thin shell around docs.tbilisi.gov.ge:
+
+| tas.ge page | What it really loads |
+|---|---|
+| `?p=searchdocument&menuItemId=7104` ("სამსახურის პასუხის მოძებნა") | iframe of `docs.tbilisi.gov.ge/architect/publicInformation.html` - the same search and the same `DocumentManager.getDocsForPublicInfo` call as above |
+| `?p=publicpage&documentId=<id>` | iframe of `docs.tbilisi.gov.ge/architect/public.html?docId=<id>` |
+
+Cross-origin rules stop scripts on tas.ge from reading the iframe, so always open the docs.tbilisi.gov.ge URL itself. The search form (inside the iframe) takes filing number, date range, cadastral code, address and status; searching by cadastral code through the API is faster than driving the form.
+
+Public filing page, visible to a guest:
+
+| Section | Content | Link pattern |
+|---|---|---|
+| პასუხები | decision numbers with dates, one per round | the final one matches the decision PDF (`ArchitectureResponseReport?documentId=<id>`) |
+| ხელმოწერილი ფაილები | the application as e-signed at each submission (1 page: parcel, owner, nomenclature, stages, applicant, request text) | `esign.tbilisi.gov.ge/api/signature/download/file?fileId=<hex>` |
+| შეტყობინებები | every message between the service and the applicant | `docs.tbilisi.gov.ge/ArchitectureViewMessage?messageId=<n>` (number inside `AR<n>MS` minus the leading 1) |
+| თანდართული ფაილი | letters attached to a message, mostly other agencies' positions | `docs.tbilisi.gov.ge/DownloadServlet?downloadCase=2&attachedFileId=<n>` |
+| სატიტულო ინფორმაცია | filing number and dates, decision, applicant, nomenclature, class calculator (K2 area, height, depth below ground, longest span, foundation type), parcel table with owner | text only |
+| form fields below | names of the required attachments (general plan, floor plans, sections, facades, CAD, technical-economic table) | empty for a guest |
+
+- All three link types download with a plain GET, no cookies. Drop the `_rnd` parameter.
+- Several signed files = several submissions; each resubmission after a defect notice is signed again. The count of rounds is a quick measure of how hard the approval was.
+- A message from the service that sets "15 სამუშაო დღე" is a defect notice; the reasons are in that PDF or in the matching decision.
+- The calculator's "შენობის სიმაღლე" is the applicant's class input and can differ from the decision's "0.00 ნიშნულის ზევით". Quote the decision.
+- Signed applications contain the applicant's personal number and home address. Do not copy those into a write-up.
+- Drawings need a signed-in account that is party to the filing; the user logs in themselves and downloads from their own browser.
 
 ## Geometry
 
